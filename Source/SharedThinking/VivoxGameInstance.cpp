@@ -8,6 +8,7 @@ void UVivoxGameInstance::Init()
 	FVivoxCoreModule* VivoxModule = &FModuleManager::Get().LoadModuleChecked<FVivoxCoreModule>(TEXT("VivoxCore"));
 	if (VivoxModule)
 	{
+		UE_LOG(LogTemp, Warning, TEXT("Vivox GameInstance Init called. Object: %s"), *GetName());
 		VivoxVoiceClient = &VivoxModule->VoiceClient();
 		VivoxCoreError Status = VivoxVoiceClient->Initialize();
 
@@ -35,6 +36,7 @@ void UVivoxGameInstance::Shutdown()
 
 void UVivoxGameInstance::LoginToVivox(const FString& PlayerName)
 {
+	UE_LOG(LogTemp, Warning, TEXT("LoginToVivox called! Player: %s"), *PlayerName);
 	if (!VivoxVoiceClient) return;
 
 	// 2. Create the AccountId using your Issuer, unique PlayerName, and Domain
@@ -54,7 +56,7 @@ void UVivoxGameInstance::LoginToVivox(const FString& PlayerName)
 			UE_LOG(LogTemp, Log, TEXT("Vivox Login Succeeded!"));
 			
 			// Automatically join a test channel once logged in (set second param to false for multiplayer)
-			JoinVoiceChannel(TEXT("MainLobby"), true);
+			JoinVoiceChannel(TEXT("MainLobby"), false);
 		}
 		else
 		{
@@ -98,5 +100,14 @@ void UVivoxGameInstance::JoinVoiceChannel(const FString& ChannelName, bool bIsEc
 	});
 
 	// Parameters: bConnectAudio (true), bConnectText (false), bSwitchTransmission (true)
-	ChannelSession.BeginConnect(true, false, true, JoinToken, OnConnectComplete);
+	VivoxCoreError ConnectStatus = ChannelSession.BeginConnect(true, false, true, JoinToken, OnConnectComplete);
+	if (ConnectStatus != VxErrorSuccess)
+	{
+		UE_LOG(LogTemp, Error, TEXT("BeginConnect failed immediately: %s"),
+			ANSI_TO_TCHAR(FVivoxCoreModule::ErrorToString(ConnectStatus)));
+	}
+	else
+	{
+		UE_LOG(LogTemp, Log, TEXT("Vivox channel connection request submitted."));
+	}
 }
