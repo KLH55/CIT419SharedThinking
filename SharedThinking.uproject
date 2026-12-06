@@ -34,6 +34,14 @@
 		{
 			"Name": "VivoxCore",
 			"Enabled": true
+		},
+		{
+			"Name": "MeshTerrainMode",
+			"Enabled": true
+		},
+		{
+			"Name": "MeshPartition",
+			"Enabled": true
 		}
 	]
 }
