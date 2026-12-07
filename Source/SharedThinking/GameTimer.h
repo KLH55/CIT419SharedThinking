@@ -5,6 +5,7 @@
 #include "Engine/EngineTypes.h"
 #include "GameTimer.generated.h"
 
+// Delegates when timer updates or stops for Blueprints
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTick, float, elapsed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FStopped, float, Final);
 
@@ -33,7 +34,7 @@ protected:
 	UFUNCTION()
 	void OnRep_Elapsed();
 
-	// Tracks which controller is assigned to client, client_2, and client_3 so re-submitting updates the right slot
+	// Tracks which controller is assigned to client, client_2, and client_3 so re-submitting updates right
 	UPROPERTY()
 	TArray<AController*> RegisteredClientControllers;
 

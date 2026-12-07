@@ -9,13 +9,15 @@ void UVivoxGameInstance::InitializeVivox()
 {
 	UE_LOG(LogTemp, Warning, TEXT("InitializeVivox called! GameInstance: %s"),
 		*GetName());
-
+	
+	//Prevent from initializing more than once
 	if (VivoxVoiceClient)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Vivox is already initialized for this Game Instance."));
 		return;
 	}
 
+	//Load and get reference to client
 	FVivoxCoreModule* VivoxModule =
 		&FModuleManager::Get().LoadModuleChecked<FVivoxCoreModule>(TEXT("VivoxCore"));
 
@@ -34,6 +36,7 @@ void UVivoxGameInstance::InitializeVivox()
 	}
 }
 
+// Shuts down vivox
 void UVivoxGameInstance::Shutdown()
 {
 	if (VivoxVoiceClient)
@@ -49,12 +52,14 @@ void UVivoxGameInstance::LoginToVivox(const FString& PlayerName)
 	UE_LOG(LogTemp, Warning, TEXT("LoginToVivox called! Player: %s"), *PlayerName);
 	if (!VivoxVoiceClient) return;
 
+	// Creates player account.
 	LoggedInAccountId = AccountId(VivoxIssuer, PlayerName, VivoxDomain);
 	VivoxLoginSession = &VivoxVoiceClient->GetLoginSession(LoggedInAccountId);
 
 	FTimespan TokenExpiration = FTimespan::FromSeconds(90);
 	FString LoginToken = VivoxLoginSession->GetLoginToken(VivoxSecretKey, TokenExpiration);
 
+	// Joins main voice lobby
 	ILoginSession::FOnBeginLoginCompletedDelegate OnLoginComplete;
 	OnLoginComplete.BindLambda([this](VivoxCoreError Error)
 	{
@@ -75,6 +80,7 @@ void UVivoxGameInstance::LoginToVivox(const FString& PlayerName)
 
 void UVivoxGameInstance::JoinVoiceChannel(const FString& ChannelName, bool bIsEchoChannel)
 {
+	// Checks if player is logged in before joining.
 	if (!VivoxLoginSession || VivoxLoginSession->State() != LoginState::LoggedIn)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Cannot join channel: Not logged into Vivox."));

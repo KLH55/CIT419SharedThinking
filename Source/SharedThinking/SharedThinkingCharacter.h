@@ -71,7 +71,7 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-	/** Called by your WBP input widget when the player submits their username */
+	/** Called by WBP input widget when the player submits their username */
 	UFUNCTION(BlueprintCallable, Category = "Player Name")
 	void SubmitPlayerName(const FString& NewName);
 

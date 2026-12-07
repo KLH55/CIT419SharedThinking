@@ -1,6 +1,3 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "GameTimer.h"
 #include "TimerManager.h"
 #include "Net/UnrealNetwork.h"
@@ -19,6 +16,8 @@ AGameTimer::AGameTimer()
 void AGameTimer::BeginPlay()
 {
 	Super::BeginPlay();
+
+	//initialize elapsed time on server only
 	if (HasAuthority())
 	{
 		elapsed = 0.0f;
@@ -29,6 +28,7 @@ void AGameTimer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
+	//Replicates timer and player names 
 	DOREPLIFETIME(AGameTimer, elapsed);
 	DOREPLIFETIME(AGameTimer, hostName);
 	DOREPLIFETIME(AGameTimer, clientName);
@@ -40,14 +40,14 @@ void AGameTimer::RegisterPlayerName(AController* PlayerController, const FString
 {
 	if (!HasAuthority() || !PlayerController) return;
 
-	// If this controller is local to the Listen Server, it is the Host
+	// Local controller on listen server is host
 	if (PlayerController->IsLocalController())
 	{
 		hostName = PlayerName;
 		return;
 	}
 
-	// Otherwise, find or assign a client slot (0 = clientName, 1 = client2Name, 2 = client3Name)
+	// Otherwise, reuse existing client or a new one (up to 3)
 	int32 SlotIndex = RegisteredClientControllers.Find(PlayerController);
 	if (SlotIndex == INDEX_NONE)
 	{
@@ -61,6 +61,7 @@ void AGameTimer::RegisterPlayerName(AController* PlayerController, const FString
 		}
 	}
 
+	// Saves username to matching client
 	if (SlotIndex == 0)
 	{
 		clientName = PlayerName;
